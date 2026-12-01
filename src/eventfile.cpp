@@ -405,22 +405,163 @@ static bool touches(const Occurrence& occurrence, Date from, Date to)
     return occurrence.firstDay < to && occurrence.lastDay >= from;
 }
 
-// libical 4 hands out rules as reference-counted objects whose BY parts are heap arrays.
+// The code builds against libical 3 (Debian) and libical 4 (Arch). They differ in how a recurrence rule is
+// held, so everything that touches the BY parts or hands a rule to a property or an iterator goes through here.
+enum class Part { Month, WeekNo, YearDay, MonthDay, Day, Hour, Minute, Second, SetPos };
+
+#if defined(ICAL_MAJOR_VERSION) && ICAL_MAJOR_VERSION >= 4
+// libical 4: reference-counted rules whose BY parts are heap arrays; properties and iterators take pointers.
 struct RuleRelease {
     void operator()(icalrecurrencetype* rule) const { icalrecurrencetype_unref(rule); }
 };
 using Rule = std::unique_ptr<icalrecurrencetype, RuleRelease>;
 
-// A rule of its own, safe to change; the property keeps its copy until `icalproperty_set_rrule`.
+static Rule newRule()
+{
+    return Rule(icalrecurrencetype_new());
+}
+
+// A rule of its own, safe to change; the property keeps its copy until `storeRule`.
 static Rule copyOfRule(icalproperty* property)
 {
     return Rule(icalrecurrencetype_clone(icalproperty_get_rrule(property)));
 }
 
-static int partSize(const icalrecurrencetype& rule, icalrecurrencetype_byrule part)
+static const icalrecurrence_by_data& partOf(const icalrecurrencetype& rule, Part part)
 {
-    return rule.by[part].data ? rule.by[part].size : 0;
+    static const icalrecurrencetype_byrule kinds[] = { ICAL_BY_MONTH,     ICAL_BY_WEEK_NO, ICAL_BY_YEAR_DAY,
+                                                       ICAL_BY_MONTH_DAY, ICAL_BY_DAY,     ICAL_BY_HOUR,
+                                                       ICAL_BY_MINUTE,    ICAL_BY_SECOND,  ICAL_BY_SET_POS };
+    return rule.by[kinds[int(part)]];
 }
+
+static int partSize(const icalrecurrencetype& rule, Part part)
+{
+    const icalrecurrence_by_data& by = partOf(rule, part);
+    return by.data ? by.size : 0;
+}
+
+static int partAt(const icalrecurrencetype& rule, Part part, int index)
+{
+    return partOf(rule, part).data[index];
+}
+
+static void setWeekdays(icalrecurrencetype& rule)
+{
+    icalrecur_resize_by(&rule.by[ICAL_BY_DAY], 5);
+    for (int i = 0; i < 5; ++i)
+        rule.by[ICAL_BY_DAY].data[i] = short(ICAL_MONDAY_WEEKDAY + i);
+}
+
+static void storeRule(icalproperty* property, const Rule& rule)
+{
+    icalproperty_set_rrule(property, rule.get());
+}
+
+static icalproperty* ruleProperty(const Rule& rule)
+{
+    return icalproperty_new_rrule(rule.get());
+}
+
+static icalrecur_iterator* ruleIterator(icalrecurrencetype& rule, const icaltimetype& start)
+{
+    return icalrecur_iterator_new(&rule, start);
+}
+
+static icalcomponent* cloneComponent(const icalcomponent* component)
+{
+    return icalcomponent_clone(component);
+}
+
+static icaldurationtype durationFromSeconds(int seconds)
+{
+    return icaldurationtype_from_seconds(seconds);
+}
+#else
+// libical 3: a rule is a plain struct whose BY parts are fixed arrays ended by ICAL_RECURRENCE_ARRAY_MAX.
+struct Rule {
+    mutable icalrecurrencetype value;
+    icalrecurrencetype* operator->() const { return &value; }
+    icalrecurrencetype& operator*() const { return value; }
+};
+
+static Rule newRule()
+{
+    Rule rule;
+    icalrecurrencetype_clear(&rule.value);
+    return rule;
+}
+
+static Rule copyOfRule(icalproperty* property)
+{
+    return Rule { icalproperty_get_rrule(property) };
+}
+
+static const short* partArray(const icalrecurrencetype& rule, Part part, int& capacity)
+{
+    switch (part) {
+    case Part::Month: capacity = ICAL_BY_MONTH_SIZE; return rule.by_month;
+    case Part::WeekNo: capacity = ICAL_BY_WEEKNO_SIZE; return rule.by_week_no;
+    case Part::YearDay: capacity = ICAL_BY_YEARDAY_SIZE; return rule.by_year_day;
+    case Part::MonthDay: capacity = ICAL_BY_MONTHDAY_SIZE; return rule.by_month_day;
+    case Part::Day: capacity = ICAL_BY_DAY_SIZE; return rule.by_day;
+    case Part::Hour: capacity = ICAL_BY_HOUR_SIZE; return rule.by_hour;
+    case Part::Minute: capacity = ICAL_BY_MINUTE_SIZE; return rule.by_minute;
+    case Part::Second: capacity = ICAL_BY_SECOND_SIZE; return rule.by_second;
+    case Part::SetPos: capacity = ICAL_BY_SETPOS_SIZE; return rule.by_set_pos;
+    }
+    capacity = 0;
+    return nullptr;
+}
+
+static int partSize(const icalrecurrencetype& rule, Part part)
+{
+    int capacity = 0;
+    const short* array = partArray(rule, part, capacity);
+    int count = 0;
+    while (count < capacity && array[count] != ICAL_RECURRENCE_ARRAY_MAX)
+        ++count;
+    return count;
+}
+
+static int partAt(const icalrecurrencetype& rule, Part part, int index)
+{
+    int capacity = 0;
+    return partArray(rule, part, capacity)[index];
+}
+
+static void setWeekdays(icalrecurrencetype& rule)
+{
+    for (int i = 0; i < 5; ++i)
+        rule.by_day[i] = short(ICAL_MONDAY_WEEKDAY + i);
+    rule.by_day[5] = ICAL_RECURRENCE_ARRAY_MAX;
+}
+
+static void storeRule(icalproperty* property, const Rule& rule)
+{
+    icalproperty_set_rrule(property, rule.value);
+}
+
+static icalproperty* ruleProperty(const Rule& rule)
+{
+    return icalproperty_new_rrule(rule.value);
+}
+
+static icalrecur_iterator* ruleIterator(icalrecurrencetype& rule, const icaltimetype& start)
+{
+    return icalrecur_iterator_new(rule, start);
+}
+
+static icalcomponent* cloneComponent(icalcomponent* component)
+{
+    return icalcomponent_new_clone(component);
+}
+
+static icaldurationtype durationFromSeconds(int seconds)
+{
+    return icaldurationtype_from_int(seconds);
+}
+#endif
 
 static Repeat repeatOf(icalcomponent* event, const Series& series)
 {
@@ -430,19 +571,19 @@ static Repeat repeatOf(icalcomponent* event, const Series& series)
         return repeat;
 
     const icalrecurrencetype& rule = *icalproperty_get_rrule(property);
-    const int days = partSize(rule, ICAL_BY_DAY);
-    const int monthDays = partSize(rule, ICAL_BY_MONTH_DAY);
-    const int months = partSize(rule, ICAL_BY_MONTH);
-    const bool otherParts = partSize(rule, ICAL_BY_SECOND) || partSize(rule, ICAL_BY_MINUTE)
-            || partSize(rule, ICAL_BY_HOUR) || partSize(rule, ICAL_BY_YEAR_DAY)
-            || partSize(rule, ICAL_BY_WEEK_NO) || partSize(rule, ICAL_BY_SET_POS);
+    const int days = partSize(rule, Part::Day);
+    const int monthDays = partSize(rule, Part::MonthDay);
+    const int months = partSize(rule, Part::Month);
+    const bool otherParts = partSize(rule, Part::Second) || partSize(rule, Part::Minute)
+            || partSize(rule, Part::Hour) || partSize(rule, Part::YearDay)
+            || partSize(rule, Part::WeekNo) || partSize(rule, Part::SetPos);
 
     const Date start = dateOf(series.start.wall);
     // iCalendar counts weekdays from Sunday = 1.
     const short startDay = short(start.dayOfWeek() % 7 + 1);
     const bool weekdays = days == 5 && [&rule] {
         for (int i = 0; i < 5; ++i) {
-            if (rule.by[ICAL_BY_DAY].data[i] != ICAL_MONDAY_WEEKDAY + i)
+            if (partAt(rule, Part::Day, i) != ICAL_MONDAY_WEEKDAY + i)
                 return false;
         }
         return true;
@@ -454,16 +595,16 @@ static Repeat repeatOf(icalcomponent* event, const Series& series)
             repeat.frequency = Repeat::Daily;
         else if ((rule.freq == ICAL_DAILY_RECURRENCE || rule.freq == ICAL_WEEKLY_RECURRENCE) && weekdays)
             repeat.frequency = Repeat::Weekdays;
-        else if (rule.freq == ICAL_WEEKLY_RECURRENCE && (!days || (days == 1 && rule.by[ICAL_BY_DAY].data[0] == startDay)))
+        else if (rule.freq == ICAL_WEEKLY_RECURRENCE && (!days || (days == 1 && partAt(rule, Part::Day, 0) == startDay)))
             repeat.frequency = Repeat::Weekly;
     }
     if (rule.interval <= 1 && !otherParts && !days) {
         if (rule.freq == ICAL_MONTHLY_RECURRENCE && !months
-                && (!monthDays || (monthDays == 1 && rule.by[ICAL_BY_MONTH_DAY].data[0] == start.day())))
+                && (!monthDays || (monthDays == 1 && partAt(rule, Part::MonthDay, 0) == start.day())))
             repeat.frequency = Repeat::Monthly;
         else if (rule.freq == ICAL_YEARLY_RECURRENCE
-                 && (!months || (months == 1 && rule.by[ICAL_BY_MONTH].data[0] == start.month()))
-                 && (!monthDays || (monthDays == 1 && rule.by[ICAL_BY_MONTH_DAY].data[0] == start.day())))
+                 && (!months || (months == 1 && partAt(rule, Part::Month, 0) == start.month()))
+                 && (!monthDays || (monthDays == 1 && partAt(rule, Part::MonthDay, 0) == start.day())))
             repeat.frequency = Repeat::Yearly;
     }
     if (icalcomponent_get_first_property(event, ICAL_RDATE_PROPERTY)
@@ -487,7 +628,7 @@ static Repeat repeatOf(icalcomponent* event, const Series& series)
 
 static Rule ruleFor(const Repeat& repeat, const Series& series)
 {
-    Rule result(icalrecurrencetype_new());
+    Rule result = newRule();
     icalrecurrencetype& rule = *result;
     switch (repeat.frequency) {
     case Repeat::Daily:
@@ -495,9 +636,7 @@ static Rule ruleFor(const Repeat& repeat, const Series& series)
         break;
     case Repeat::Weekdays:
         rule.freq = ICAL_WEEKLY_RECURRENCE;
-        icalrecur_resize_by(&rule.by[ICAL_BY_DAY], 5);
-        for (int i = 0; i < 5; ++i)
-            rule.by[ICAL_BY_DAY].data[i] = short(ICAL_MONDAY_WEEKDAY + i);
+        setWeekdays(rule);
         break;
     case Repeat::Weekly:
         rule.freq = ICAL_WEEKLY_RECURRENCE;
@@ -566,7 +705,7 @@ static void instances(icalcomponent* event, const Series& series, const DateTime
             rule.until.zone = nullptr;
         }
 
-        icalrecur_iterator* iterator = icalrecur_iterator_new(&rule, series.start.wall);
+        icalrecur_iterator* iterator = ruleIterator(rule, series.start.wall);
         if (!iterator)
             continue;
         if (rule.count == 0 && skipTo.isValid()) {
@@ -574,7 +713,7 @@ static void instances(icalcomponent* event, const Series& series, const DateTime
                                                     : toWall(skipTo, series.start.zone);
             if (icaltime_compare(skip, series.start.wall) > 0 && !icalrecur_iterator_set_start(iterator, skip)) {
                 icalrecur_iterator_free(iterator);
-                iterator = icalrecur_iterator_new(&rule, series.start.wall);
+                iterator = ruleIterator(rule, series.start.wall);
             }
         }
 
@@ -625,7 +764,7 @@ static void addTimezone(icalcomponent* calendar, const Zone& zone)
     if (!definition)
         return;
     // The builtin zones carry a vendor prefix; the events name the zone without it.
-    icalcomponent* copy = icalcomponent_clone(definition);
+    icalcomponent* copy = cloneComponent(definition);
     removeProperties(copy, ICAL_TZID_PROPERTY);
     icalcomponent_add_property(copy, icalproperty_new_tzid(zone.tzid.c_str()));
     icalcomponent_add_component(calendar, copy);
@@ -647,7 +786,7 @@ static void writeAlarm(icalcomponent* event, const EventData& data)
     icalcomponent_add_property(alarm, icalproperty_new_description(data.summary.c_str()));
     icaltriggertype trigger;
     trigger.time = icaltime_null_time();
-    trigger.duration = icaldurationtype_from_seconds(data.alarmOffset * 60);
+    trigger.duration = durationFromSeconds(data.alarmOffset * 60);
     icalcomponent_add_property(alarm, icalproperty_new_trigger(trigger));
     icalcomponent_add_component(event, alarm);
 }
@@ -812,7 +951,7 @@ std::vector<std::unique_ptr<EventFile>> EventFile::split(std::string_view data)
             if (!icalcomponent_get_first_property(event, ICAL_DTSTART_PROPERTY))
                 continue;
             std::string uid = uidOf(event);
-            icalcomponent* copy = icalcomponent_clone(event);
+            icalcomponent* copy = cloneComponent(event);
             if (uid.empty()) {
                 uid = createUuid();
                 icalcomponent_set_uid(copy, uid.c_str());
@@ -823,7 +962,7 @@ std::vector<std::unique_ptr<EventFile>> EventFile::split(std::string_view data)
                 icalcomponent* target = newCalendar();
                 // The zones it may name; unused ones cost nothing but bytes.
                 for (icalcomponent* zone : components(calendar, ICAL_VTIMEZONE_COMPONENT))
-                    icalcomponent_add_component(target, icalcomponent_clone(zone));
+                    icalcomponent_add_component(target, cloneComponent(zone));
                 files.push_back(std::unique_ptr<EventFile>(new EventFile(target)));
                 it = byUid.emplace(uid, files.size() - 1).first;
             }
@@ -902,7 +1041,7 @@ std::unique_ptr<EventFile> EventFile::create(const EventData& data)
 
 std::unique_ptr<EventFile> EventFile::clone() const
 {
-    return std::unique_ptr<EventFile>(new EventFile(icalcomponent_clone(m_calendar)));
+    return std::unique_ptr<EventFile>(new EventFile(cloneComponent(m_calendar)));
 }
 
 std::string EventFile::toData() const
@@ -924,7 +1063,7 @@ std::string EventFile::join(const std::vector<const EventFile*>& files)
             } else if (icalcomponent_isa(component) != ICAL_VEVENT_COMPONENT) {
                 continue;
             }
-            icalcomponent_add_component(calendar, icalcomponent_clone(component));
+            icalcomponent_add_component(calendar, cloneComponent(component));
         }
     }
     const std::string data = asText(calendar);
@@ -1221,7 +1360,7 @@ void EventFile::setData(const EventData& data)
         if (data.repeat.frequency == Repeat::None)
             removeProperties(event, ICAL_RDATE_PROPERTY);
         else
-            icalcomponent_add_property(event, icalproperty_new_rrule(ruleFor(data.repeat, after).get()));
+            icalcomponent_add_property(event, ruleProperty(ruleFor(data.repeat, after)));
     }
     if (!frequencyChanged && !kindChanged && !before.start.isNull()) {
         // The instances moved with the start: so do the ones that were changed or removed.
@@ -1264,7 +1403,7 @@ void EventFile::setData(const EventData& data)
             ending.frequency = Repeat::Daily;
             const Rule rule = copyOfRule(property);
             rule->until = ruleFor(ending, after)->until;
-            icalproperty_set_rrule(property, rule.get());
+            storeRule(property, rule);
         }
     }
     touch(event);
@@ -1278,7 +1417,7 @@ void EventFile::setOccurrenceData(const std::string& recurrenceKey, const EventD
 
     icalcomponent* changed = override(recurrenceKey);
     if (!changed) {
-        changed = icalcomponent_clone(event);
+        changed = cloneComponent(event);
         removeProperties(changed, ICAL_RRULE_PROPERTY);
         removeProperties(changed, ICAL_RDATE_PROPERTY);
         removeProperties(changed, ICAL_EXDATE_PROPERTY);
@@ -1332,7 +1471,7 @@ static DateTime endOfTime()
 // As COUNT counts them: instances of the rule, not the ones RDATE adds.
 static int instancesBefore(icalcomponent* event, const Series& series, const std::string& recurrenceKey)
 {
-    icalcomponent* rule = icalcomponent_clone(event);
+    icalcomponent* rule = cloneComponent(event);
     removeProperties(rule, ICAL_RDATE_PROPERTY);
     int count = 0;
     instances(rule, series, DateTime(), endOfTime(), [&](const IcalTime& time) {
@@ -1372,7 +1511,7 @@ bool EventFile::endBefore(const std::string& recurrenceKey)
             if (zone.kind == Zone::Utc)
                 rule->until.zone = icaltimezone_get_utc_timezone();
         }
-        icalproperty_set_rrule(property, rule.get());
+        storeRule(property, rule);
     }
 
     // What came after it belongs to the part that was cut off.
@@ -1469,7 +1608,7 @@ std::unique_ptr<EventFile> EventFile::splitAt(const std::string& recurrenceKey, 
         const Rule rule = copyOfRule(property);
         if (rule->count > 0) {
             rule->count = std::max(1, rule->count - before);
-            icalproperty_set_rrule(property, rule.get());
+            storeRule(property, rule);
         }
     }
     removeProperties(restEvent, ICAL_CREATED_PROPERTY);

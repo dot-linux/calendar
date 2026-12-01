@@ -19,7 +19,7 @@
 #include <functional>
 
 namespace fs = std::filesystem;
-namespace base = cutefish::base;
+namespace base = dot::base;
 
 namespace {
 

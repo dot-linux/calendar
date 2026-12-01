@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace cutefish::ui {
+namespace dot::ui {
 class Column;
 class Label;
 class ScrollView;
@@ -21,7 +21,7 @@ class CalendarWindow;
 
 // Events whose title, location or notes match, coming ones first, under
 // the day they fall on.
-class SearchResults : public cutefish::ui::View
+class SearchResults : public dot::ui::View
 {
 public:
     explicit SearchResults(CalendarWindow* window);
@@ -32,7 +32,7 @@ public:
 
 protected:
     void layout() override;
-    void paint(cutefish::ui::Painter& painter) override;
+    void paint(dot::ui::Painter& painter) override;
 
 private:
     void update();
@@ -40,8 +40,8 @@ private:
     CalendarWindow* m_window;
     std::string m_text;
     std::vector<EventItem> m_results;
-    cutefish::ui::ScrollView* m_scroll;
-    cutefish::ui::Column* m_list;
-    cutefish::ui::Label* m_empty;
-    std::vector<cutefish::base::Subscription> m_subscriptions;
+    dot::ui::ScrollView* m_scroll;
+    dot::ui::Column* m_list;
+    dot::ui::Label* m_empty;
+    std::vector<dot::base::Subscription> m_subscriptions;
 };

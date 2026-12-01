@@ -22,7 +22,7 @@ class CalendarStore;
 class ReminderService
 {
 public:
-    ReminderService(CalendarStore* store, cutefish::base::dbus::Connection* bus);
+    ReminderService(CalendarStore* store, dot::base::dbus::Connection* bus);
 
     ReminderService(const ReminderService&) = delete;
     ReminderService& operator=(const ReminderService&) = delete;
@@ -34,9 +34,9 @@ private:
     void actionInvoked(uint32_t id, const std::string& key);
 
     CalendarStore* m_store;
-    cutefish::base::dbus::Connection* m_bus;
-    cutefish::base::dbus::Proxy m_notifications;
-    cutefish::base::Timer m_timer;
+    dot::base::dbus::Connection* m_bus;
+    dot::base::dbus::Proxy m_notifications;
+    dot::base::Timer m_timer;
     DateTime m_checked;
     // Fired alarms, kept until a day after they went off.
     std::unordered_map<std::string, DateTime> m_fired;
@@ -45,11 +45,11 @@ private:
     std::map<uint32_t, Reminder> m_shown;
     struct Pending
     {
-        cutefish::base::dbus::PendingCall call;
+        dot::base::dbus::PendingCall call;
         std::shared_ptr<bool> done;
     };
     std::vector<Pending> m_pending;
-    cutefish::base::dbus::Match m_actionInvoked;
-    cutefish::base::dbus::Match m_closed;
-    cutefish::base::Subscription m_changed;
+    dot::base::dbus::Match m_actionInvoked;
+    dot::base::dbus::Match m_closed;
+    dot::base::Subscription m_changed;
 };

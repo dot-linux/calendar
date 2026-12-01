@@ -11,7 +11,7 @@
 #include <optional>
 #include <vector>
 
-namespace cutefish::ui {
+namespace dot::ui {
 class Label;
 }
 
@@ -19,7 +19,7 @@ class CalendarModel;
 
 // Weekday initials over six weeks of days, as the sidebar, the date picker
 // and the year view show a month.
-class MiniMonth : public cutefish::ui::View
+class MiniMonth : public dot::ui::View
 {
 public:
     explicit MiniMonth(CalendarModel* model);
@@ -42,7 +42,7 @@ public:
 
     Date gridStart() const { return m_gridStart; }
 
-    cutefish::ui::SizeF sizeHint() const override;
+    dot::ui::SizeF sizeHint() const override;
     bool acceptsPointer() const override { return true; }
 
     std::function<void(Date date)> onDayClicked;
@@ -50,17 +50,17 @@ public:
 
 protected:
     void layout() override;
-    void paint(cutefish::ui::Painter& painter) override;
-    void pointerPress(const cutefish::ui::PointerEvent& event) override;
-    void pointerRelease(const cutefish::ui::PointerEvent& event) override;
+    void paint(dot::ui::Painter& painter) override;
+    void pointerPress(const dot::ui::PointerEvent& event) override;
+    void pointerRelease(const dot::ui::PointerEvent& event) override;
 
 private:
     int indexOf(std::optional<Date> date) const;
     bool inMonth(int index) const { return index >= m_monthFirst && index <= m_monthLast; }
     double cellWidth() const;
     double plateSize() const;
-    cutefish::ui::RectF cellRect(int index) const;
-    std::optional<Date> dateAt(cutefish::ui::PointF point) const;
+    dot::ui::RectF cellRect(int index) const;
+    std::optional<Date> dateAt(dot::ui::PointF point) const;
     void update();
 
     CalendarModel* m_model;
@@ -77,8 +77,8 @@ private:
     Date m_gridStart;
     int m_monthFirst = 0;
     int m_monthLast = 0;
-    std::vector<cutefish::ui::Label*> m_weekdays;
-    std::vector<cutefish::ui::Label*> m_days;
+    std::vector<dot::ui::Label*> m_weekdays;
+    std::vector<dot::ui::Label*> m_days;
     // A second press inside the double-click time is not a click.
     bool m_doublePress = false;
 };

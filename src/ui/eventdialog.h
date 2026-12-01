@@ -10,7 +10,7 @@
 #include <string>
 #include <vector>
 
-namespace cutefish::ui {
+namespace dot::ui {
 class ComboBox;
 class DialogButton;
 class DialogWindow;
@@ -30,12 +30,12 @@ class FormCard;
 class EventDialog
 {
 public:
-    EventDialog(cutefish::ui::Window* parent, CalendarModel* model, EventForm event);
+    EventDialog(dot::ui::Window* parent, CalendarModel* model, EventForm event);
     ~EventDialog();
 
     const EventForm& event() const { return m_event; }
     bool isNew() const { return m_event.key.empty(); }
-    cutefish::ui::Window* window() const;
+    dot::ui::Window* window() const;
 
     void show();
     void close();
@@ -67,12 +67,12 @@ private:
     // The event keeps its length when its start moves.
     void setStart(Date date, int minute);
     void update();
-    void setUpTimeBox(cutefish::ui::ComboBox* box, std::function<int()> minute, std::function<void(int)> changed);
-    static void showTime(cutefish::ui::ComboBox* box, int minute);
+    void setUpTimeBox(dot::ui::ComboBox* box, std::function<int()> minute, std::function<void(int)> changed);
+    static void showTime(dot::ui::ComboBox* box, int minute);
 
     CalendarModel* m_model;
     EventForm m_event;
-    std::unique_ptr<cutefish::ui::DialogWindow> m_dialog;
+    std::unique_ptr<dot::ui::DialogWindow> m_dialog;
 
     bool m_allDay = false;
     Date m_startDate;
@@ -88,23 +88,23 @@ private:
     int m_shownEndMinute = -1;
     std::vector<int> m_repeatValues;
 
-    cutefish::ui::TextField* m_title = nullptr;
-    cutefish::ui::TextField* m_location = nullptr;
-    cutefish::ui::TextArea* m_notes = nullptr;
-    cutefish::ui::Switch* m_allDaySwitch = nullptr;
+    dot::ui::TextField* m_title = nullptr;
+    dot::ui::TextField* m_location = nullptr;
+    dot::ui::TextArea* m_notes = nullptr;
+    dot::ui::Switch* m_allDaySwitch = nullptr;
     DateButton* m_startDateButton = nullptr;
     DateButton* m_endDateButton = nullptr;
     DateButton* m_untilButton = nullptr;
-    cutefish::ui::ComboBox* m_startTime = nullptr;
-    cutefish::ui::ComboBox* m_endTime = nullptr;
-    cutefish::ui::ComboBox* m_repeatBox = nullptr;
-    cutefish::ui::ComboBox* m_repeatEndBox = nullptr;
-    cutefish::ui::TextField* m_countField = nullptr;
-    cutefish::ui::Label* m_timesLabel = nullptr;
-    cutefish::ui::ComboBox* m_alarmBox = nullptr;
-    cutefish::ui::ComboBox* m_calendarBox = nullptr;
-    cutefish::ui::Label* m_error = nullptr;
-    cutefish::ui::View* m_repeatEndRow = nullptr;
+    dot::ui::ComboBox* m_startTime = nullptr;
+    dot::ui::ComboBox* m_endTime = nullptr;
+    dot::ui::ComboBox* m_repeatBox = nullptr;
+    dot::ui::ComboBox* m_repeatEndBox = nullptr;
+    dot::ui::TextField* m_countField = nullptr;
+    dot::ui::Label* m_timesLabel = nullptr;
+    dot::ui::ComboBox* m_alarmBox = nullptr;
+    dot::ui::ComboBox* m_calendarBox = nullptr;
+    dot::ui::Label* m_error = nullptr;
+    dot::ui::View* m_repeatEndRow = nullptr;
     FormCard* m_repeatCard = nullptr;
-    cutefish::ui::DialogButton* m_saveButton = nullptr;
+    dot::ui::DialogButton* m_saveButton = nullptr;
 };

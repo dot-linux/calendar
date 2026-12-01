@@ -17,33 +17,33 @@ class CalendarWindow;
 class EventPointer
 {
 public:
-    EventPointer(CalendarWindow* window, cutefish::ui::View* view);
+    EventPointer(CalendarWindow* window, dot::ui::View* view);
 
     void setItem(const EventItem* item) { m_item = item; }
     bool isDragging() const { return m_dragging; }
-    cutefish::ui::PointF pressPoint() const { return m_pressPoint; }
+    dot::ui::PointF pressPoint() const { return m_pressPoint; }
 
-    void press(const cutefish::ui::PointerEvent& event);
-    void move(const cutefish::ui::PointerEvent& event);
-    void release(const cutefish::ui::PointerEvent& event);
+    void press(const dot::ui::PointerEvent& event);
+    void move(const dot::ui::PointerEvent& event);
+    void release(const dot::ui::PointerEvent& event);
 
     // In the view's coordinates.
-    std::function<void(cutefish::ui::PointF point)> onDragMoved;
-    std::function<void(cutefish::ui::PointF start, cutefish::ui::PointF point)> onDragFinished;
+    std::function<void(dot::ui::PointF point)> onDragMoved;
+    std::function<void(dot::ui::PointF start, dot::ui::PointF point)> onDragFinished;
     std::function<void()> onDraggingChanged;
 
 private:
     CalendarWindow* m_window;
-    cutefish::ui::View* m_view;
+    dot::ui::View* m_view;
     const EventItem* m_item = nullptr;
-    cutefish::ui::PointF m_pressPoint;
+    dot::ui::PointF m_pressPoint;
     bool m_pressed = false;
     bool m_dragging = false;
 };
 
 // One event on a line of a day: a tinted bar for one that lasts a day or
 // more, a dot, title and time for a timed one.
-class EventLine : public cutefish::ui::View
+class EventLine : public dot::ui::View
 {
 public:
     EventLine(CalendarWindow* window, EventItem item);
@@ -53,17 +53,17 @@ public:
 
     bool acceptsPointer() const override { return true; }
 
-    std::function<void(cutefish::ui::PointF point)> onDragMoved;
-    std::function<void(cutefish::ui::PointF start, cutefish::ui::PointF point)> onDragFinished;
+    std::function<void(dot::ui::PointF point)> onDragMoved;
+    std::function<void(dot::ui::PointF start, dot::ui::PointF point)> onDragFinished;
 
 protected:
     void layout() override;
-    void paint(cutefish::ui::Painter& painter) override;
+    void paint(dot::ui::Painter& painter) override;
     void pointerEnter() override;
     void pointerLeave() override;
-    void pointerPress(const cutefish::ui::PointerEvent& event) override;
-    void pointerMove(const cutefish::ui::PointerEvent& event) override;
-    void pointerRelease(const cutefish::ui::PointerEvent& event) override;
+    void pointerPress(const dot::ui::PointerEvent& event) override;
+    void pointerMove(const dot::ui::PointerEvent& event) override;
+    void pointerRelease(const dot::ui::PointerEvent& event) override;
 
 private:
     bool isBar() const { return m_item.allDay || m_item.bar; }
@@ -71,13 +71,13 @@ private:
     CalendarWindow* m_window;
     EventItem m_item;
     EventPointer m_pointer;
-    cutefish::ui::Label* m_title;
-    cutefish::ui::Label* m_time;
+    dot::ui::Label* m_title;
+    dot::ui::Label* m_time;
     bool m_hovered = false;
 };
 
 // "N more" under a day's lines; a click opens the day.
-class MoreLabel : public cutefish::ui::Label
+class MoreLabel : public dot::ui::Label
 {
 public:
     MoreLabel(CalendarWindow* window, MoreItem item);
@@ -90,7 +90,7 @@ protected:
     void layout() override;
     void pointerEnter() override;
     void pointerLeave() override;
-    void pointerRelease(const cutefish::ui::PointerEvent& event) override;
+    void pointerRelease(const dot::ui::PointerEvent& event) override;
 
 private:
     CalendarWindow* m_window;
@@ -102,7 +102,7 @@ class TimeGridView;
 
 // A timed event on the hour grid: moved by dragging it, lengthened by
 // dragging its bottom edge.
-class EventBlock : public cutefish::ui::View
+class EventBlock : public dot::ui::View
 {
 public:
     EventBlock(CalendarWindow* window, TimeGridView* grid, EventItem item);
@@ -113,10 +113,10 @@ public:
 
 protected:
     void layout() override;
-    void paint(cutefish::ui::Painter& painter) override;
-    void pointerPress(const cutefish::ui::PointerEvent& event) override;
-    void pointerMove(const cutefish::ui::PointerEvent& event) override;
-    void pointerRelease(const cutefish::ui::PointerEvent& event) override;
+    void paint(dot::ui::Painter& painter) override;
+    void pointerPress(const dot::ui::PointerEvent& event) override;
+    void pointerMove(const dot::ui::PointerEvent& event) override;
+    void pointerRelease(const dot::ui::PointerEvent& event) override;
 
 private:
     class Resizer;
@@ -127,9 +127,9 @@ private:
     TimeGridView* m_grid;
     EventItem m_item;
     EventPointer m_pointer;
-    cutefish::ui::Label* m_title;
-    cutefish::ui::Label* m_time;
-    cutefish::ui::Label* m_location;
+    dot::ui::Label* m_title;
+    dot::ui::Label* m_time;
+    dot::ui::Label* m_location;
     Resizer* m_resizer;
     bool m_compact = false;
 };

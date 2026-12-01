@@ -15,10 +15,10 @@
 
 extern char** environ;
 
-namespace dbus = cutefish::base::dbus;
-using cutefish::i18n::format;
-using cutefish::i18n::tr;
-using cutefish::i18n::trn;
+namespace dbus = dot::base::dbus;
+using dot::i18n::format;
+using dot::i18n::tr;
+using dot::i18n::trn;
 
 // A snoozed reminder comes back after this long.
 static const int SnoozeMinutes = 10;
@@ -79,9 +79,9 @@ static std::string timeText(const Occurrence& occurrence)
 // when the runtime is not there.
 static void startCalendar(dbus::Connection* bus, const std::vector<std::string>& command)
 {
-    dbus::Proxy runtime(bus, "org.cutefish.AppRuntime", "/AppRuntime", "org.cutefish.AppRuntime");
+    dbus::Proxy runtime(bus, "org.dot.AppRuntime", "/AppRuntime", "org.dot.AppRuntime");
     runtime.setTimeout(std::chrono::seconds(5));
-    const dbus::Reply reply = runtime.call("launchCommand", std::string("cutefish-calendar"), command, std::string(),
+    const dbus::Reply reply = runtime.call("launchCommand", std::string("dot-calendar"), command, std::string(),
                                            std::string());
     if (reply.value<uint32_t>(0).value_or(0) != 0)
         return;
@@ -179,7 +179,7 @@ void ReminderService::notify(const Reminder& reminder)
                                            trn("Snooze {n} Minute", "Snooze {n} Minutes", SnoozeMinutes)};
     const dbus::VariantMap hints{
         {"urgency", dbus::Variant(uint8_t(1))},
-        {"desktop-entry", dbus::Variant(std::string("cutefish-calendar"))},
+        {"desktop-entry", dbus::Variant(std::string("dot-calendar"))},
     };
 
     // The reply brings the id that its actions arrive with.
@@ -212,5 +212,5 @@ void ReminderService::actionInvoked(uint32_t id, const std::string& key)
     }
     const Occurrence& occurrence = reminder.occurrence;
     const Date date = occurrence.allDay ? occurrence.firstDay : occurrence.start.date();
-    startCalendar(m_bus, {"cutefish-calendar", "--date", date.toIsoString()});
+    startCalendar(m_bus, {"dot-calendar", "--date", date.toIsoString()});
 }

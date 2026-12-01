@@ -16,7 +16,7 @@
 #include <string>
 #include <vector>
 
-namespace cutefish::ui {
+namespace dot::ui {
 class AboutDialog;
 class ConfirmDialog;
 class FileChooser;
@@ -48,7 +48,7 @@ public:
 
     void show();
     void activate();
-    cutefish::ui::Window* window() const { return m_window.get(); }
+    dot::ui::Window* window() const { return m_window.get(); }
     CalendarModel* model() const { return m_model; }
     CalendarRoot* root() const { return m_root; }
     // The event editor while it is open.
@@ -57,8 +57,8 @@ public:
     CalendarDialog* calendarDialog() const { return m_calendarDialog.get(); }
     ImportDialog* importDialog() const { return m_importDialog.get(); }
     SubscriptionDialog* subscriptionDialog() const { return m_subscriptionDialog.get(); }
-    cutefish::ui::ConfirmDialog* confirmDialog() const { return m_confirmDialog.get(); }
-    cutefish::ui::Toast* toast() const { return m_toast.get(); }
+    dot::ui::ConfirmDialog* confirmDialog() const { return m_confirmDialog.get(); }
+    dot::ui::Toast* toast() const { return m_toast.get(); }
 
     static constexpr double SidebarWidth = 240;
     // The narrowest window that keeps the sidebar beside the calendar.
@@ -107,9 +107,9 @@ public:
     void moveEvent(const EventItem& item, int startDays, int startMinutes, int endDays, int endMinutes);
 
     // Positions are in the main window's coordinates.
-    void showEventMenu(const EventItem& item, cutefish::ui::PointF position);
-    void showDayMenu(Date date, cutefish::ui::PointF position);
-    void showCalendarMenu(const CalendarItem& calendar, cutefish::ui::PointF position);
+    void showEventMenu(const EventItem& item, dot::ui::PointF position);
+    void showDayMenu(Date date, dot::ui::PointF position);
+    void showCalendarMenu(const CalendarItem& calendar, dot::ui::PointF position);
 
     void newCalendar();
     void newSubscription();
@@ -124,10 +124,10 @@ public:
     // After the window's size changed: a narrow window loses the docked sidebar.
     void sizeChanged();
 
-    cutefish::base::Signal<> currentDateChanged;
-    cutefish::base::Signal<> viewChanged;
-    cutefish::base::Signal<> selectionChanged;
-    cutefish::base::Signal<> sidebarChanged;
+    dot::base::Signal<> currentDateChanged;
+    dot::base::Signal<> viewChanged;
+    dot::base::Signal<> selectionChanged;
+    dot::base::Signal<> sidebarChanged;
 
 private:
     struct ScopeQuestion
@@ -156,8 +156,8 @@ private:
 
     CalendarModel* m_model;
     // The window shows it until the window goes, so it outlives the window.
-    std::unique_ptr<cutefish::ui::Menu> m_mainMenu;
-    std::unique_ptr<cutefish::ui::Window> m_window;
+    std::unique_ptr<dot::ui::Menu> m_mainMenu;
+    std::unique_ptr<dot::ui::Window> m_window;
     CalendarRoot* m_root = nullptr;
 
     Date m_currentDate;
@@ -169,21 +169,21 @@ private:
     double m_sidebarReveal = 0;
     double m_revealFrom = 0;
     double m_revealTo = 0;
-    std::unique_ptr<cutefish::ui::Animation> m_revealAnimation;
+    std::unique_ptr<dot::ui::Animation> m_revealAnimation;
 
-    std::unique_ptr<cutefish::ui::Menu> m_contextMenu;
+    std::unique_ptr<dot::ui::Menu> m_contextMenu;
     std::unique_ptr<EventDialog> m_editor;
     std::unique_ptr<ScopeDialog> m_scopeDialog;
     std::unique_ptr<CalendarDialog> m_calendarDialog;
     std::unique_ptr<ImportDialog> m_importDialog;
     std::unique_ptr<SubscriptionDialog> m_subscriptionDialog;
     std::unique_ptr<SettingsDialog> m_settingsDialog;
-    std::unique_ptr<cutefish::ui::ConfirmDialog> m_confirmDialog;
-    std::unique_ptr<cutefish::ui::FileChooser> m_fileChooser;
-    std::unique_ptr<cutefish::ui::AboutDialog> m_aboutDialog;
-    std::unique_ptr<cutefish::ui::Toast> m_toast;
+    std::unique_ptr<dot::ui::ConfirmDialog> m_confirmDialog;
+    std::unique_ptr<dot::ui::FileChooser> m_fileChooser;
+    std::unique_ptr<dot::ui::AboutDialog> m_aboutDialog;
+    std::unique_ptr<dot::ui::Toast> m_toast;
 
-    std::vector<cutefish::base::Subscription> m_subscriptions;
-    cutefish::base::Subscription m_languageChanged;
+    std::vector<dot::base::Subscription> m_subscriptions;
+    dot::base::Subscription m_languageChanged;
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
 };

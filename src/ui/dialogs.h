@@ -14,7 +14,7 @@
 #include <string>
 #include <vector>
 
-namespace cutefish::ui {
+namespace dot::ui {
 class Column;
 class ColumnLayout;
 class ComboBox;
@@ -35,18 +35,18 @@ class MiniMonth;
 class SmallDialog
 {
 public:
-    SmallDialog(cutefish::ui::Window* parent, std::string title, double width);
+    SmallDialog(dot::ui::Window* parent, std::string title, double width);
     virtual ~SmallDialog();
 
     SmallDialog(const SmallDialog&) = delete;
     SmallDialog& operator=(const SmallDialog&) = delete;
 
-    cutefish::ui::Window* window() const { return m_window.get(); }
-    cutefish::ui::ColumnLayout* column() const { return m_column; }
+    dot::ui::Window* window() const { return m_window.get(); }
+    dot::ui::ColumnLayout* column() const { return m_column; }
     // The title in the dialog's bold, clear of the close button.
-    cutefish::ui::Label* addTitle(const std::string& text);
+    dot::ui::Label* addTitle(const std::string& text);
     // A quieter line under the title.
-    cutefish::ui::Label* addText(const std::string& text);
+    dot::ui::Label* addText(const std::string& text);
 
     void setWidth(double width);
     void show();
@@ -58,10 +58,10 @@ public:
 private:
     class Root;
 
-    cutefish::ui::Window* m_parent;
-    std::unique_ptr<cutefish::ui::Window> m_window;
-    cutefish::ui::ColumnLayout* m_column;
-    cutefish::ui::Column* m_texts = nullptr;
+    dot::ui::Window* m_parent;
+    std::unique_ptr<dot::ui::Window> m_window;
+    dot::ui::ColumnLayout* m_column;
+    dot::ui::Column* m_texts = nullptr;
     double m_width;
 };
 
@@ -81,7 +81,7 @@ public:
         bool destructive = false;
     };
 
-    ScopeDialog(cutefish::ui::Window* parent, const Question& question);
+    ScopeDialog(dot::ui::Window* parent, const Question& question);
 
     // EventFile::Scope: 0 this event, 1 this and later ones.
     std::function<void(int scope)> onChosen;
@@ -91,7 +91,7 @@ class CalendarDialog : public SmallDialog
 {
 public:
     // A new calendar without an id.
-    CalendarDialog(cutefish::ui::Window* parent, CalendarModel* model, std::optional<CalendarItem> calendar);
+    CalendarDialog(dot::ui::Window* parent, CalendarModel* model, std::optional<CalendarItem> calendar);
 
 private:
     void accept();
@@ -100,9 +100,9 @@ private:
     CalendarModel* m_model;
     std::string m_id;
     Rgb m_color;
-    cutefish::ui::TextField* m_name;
-    cutefish::ui::DialogButton* m_save;
-    std::vector<cutefish::ui::View*> m_swatches;
+    dot::ui::TextField* m_name;
+    dot::ui::DialogButton* m_save;
+    std::vector<dot::ui::View*> m_swatches;
 };
 
 // Asks for the address of a calendar published on the web and subscribes to
@@ -110,7 +110,7 @@ private:
 class SubscriptionDialog : public SmallDialog
 {
 public:
-    SubscriptionDialog(cutefish::ui::Window* parent, CalendarModel* model);
+    SubscriptionDialog(dot::ui::Window* parent, CalendarModel* model);
     ~SubscriptionDialog() override;
 
     bool isBusy() const { return m_pending >= 0; }
@@ -129,21 +129,21 @@ private:
 
     CalendarModel* m_model;
     Rgb m_color;
-    cutefish::ui::TextField* m_url;
-    cutefish::ui::Label* m_error;
+    dot::ui::TextField* m_url;
+    dot::ui::Label* m_error;
     HolidayToggle* m_holidayToggle;
-    cutefish::ui::View* m_holidayList;
+    dot::ui::View* m_holidayList;
     std::vector<HolidayFeed> m_feeds;
     std::vector<HolidayRow*> m_holidayRows;
-    cutefish::ui::DialogButton* m_subscribe;
-    std::vector<cutefish::ui::View*> m_swatches;
+    dot::ui::DialogButton* m_subscribe;
+    std::vector<dot::ui::View*> m_swatches;
     int m_pending = -1;
 };
 
 class ImportDialog : public SmallDialog
 {
 public:
-    ImportDialog(cutefish::ui::Window* parent, CalendarModel* model, std::vector<std::string> files);
+    ImportDialog(dot::ui::Window* parent, CalendarModel* model, std::vector<std::string> files);
 
     const std::vector<std::string>& files() const { return m_files; }
     // In the list of writable calendars.
@@ -157,46 +157,46 @@ private:
 
     CalendarModel* m_model;
     std::vector<std::string> m_files;
-    cutefish::ui::ComboBox* m_calendar;
+    dot::ui::ComboBox* m_calendar;
 };
 
 // Week start and week numbers.
 class SettingsDialog
 {
 public:
-    SettingsDialog(cutefish::ui::Window* parent, CalendarModel* model);
+    SettingsDialog(dot::ui::Window* parent, CalendarModel* model);
     ~SettingsDialog();
 
     void show();
-    cutefish::ui::Window* window() const;
+    dot::ui::Window* window() const;
     std::function<void()> onClosed;
 
 private:
-    std::unique_ptr<cutefish::ui::DialogWindow> m_dialog;
+    std::unique_ptr<dot::ui::DialogWindow> m_dialog;
 };
 
 // A card of rows: a label on the left, its controls on the right, a
 // hairline between rows.
-class FormCard : public cutefish::ui::View
+class FormCard : public dot::ui::View
 {
 public:
     FormCard() = default;
 
     // The row, to add its controls to, right-aligned.
-    cutefish::ui::View* addRow(const std::string& label, double height = 44);
+    dot::ui::View* addRow(const std::string& label, double height = 44);
     // A full-width child, such as a text field.
-    void addWide(std::unique_ptr<cutefish::ui::View> view, double height);
-    void setRowVisible(cutefish::ui::View* row, bool visible);
+    void addWide(std::unique_ptr<dot::ui::View> view, double height);
+    void setRowVisible(dot::ui::View* row, bool visible);
 
     double heightForWidth(double width) const override;
-    cutefish::ui::SizeF sizeHint() const override { return {0, heightForWidth(0)}; }
+    dot::ui::SizeF sizeHint() const override { return {0, heightForWidth(0)}; }
 
 protected:
     void layout() override;
-    void paint(cutefish::ui::Painter& painter) override;
+    void paint(dot::ui::Painter& painter) override;
 
 private:
-    std::vector<cutefish::ui::View*> visibleRows() const;
+    std::vector<dot::ui::View*> visibleRows() const;
 };
 
 // A month to pick a day from, dropped down from a date field the way a
@@ -204,12 +204,12 @@ private:
 class DatePopup
 {
 public:
-    DatePopup(CalendarModel* model, cutefish::ui::View* anchor, Date selected);
+    DatePopup(CalendarModel* model, dot::ui::View* anchor, Date selected);
     ~DatePopup();
 
     bool isOpen() const;
     void close();
-    cutefish::ui::Window* window() const;
+    dot::ui::Window* window() const;
 
     std::function<void(Date date)> onPicked;
     std::function<void()> onClosed;
@@ -218,11 +218,11 @@ private:
     class Content;
 
     CalendarModel* m_model;
-    std::unique_ptr<cutefish::ui::DropDownPopup> m_popup;
+    std::unique_ptr<dot::ui::DropDownPopup> m_popup;
 };
 
 // The day of a date field, opening a month to pick another from.
-class DateButton : public cutefish::ui::View
+class DateButton : public dot::ui::View
 {
 public:
     DateButton(CalendarModel* model, Date date);
@@ -232,10 +232,10 @@ public:
     void setDate(Date date);
     bool isPopupOpen() const;
     // The open month's window, for tests.
-    cutefish::ui::Window* popupWindow() const;
+    dot::ui::Window* popupWindow() const;
     void dismiss();
 
-    cutefish::ui::SizeF sizeHint() const override;
+    dot::ui::SizeF sizeHint() const override;
     bool acceptsPointer() const override { return true; }
     bool acceptsFocus() const override { return true; }
 
@@ -243,17 +243,17 @@ public:
 
 protected:
     void layout() override;
-    void paint(cutefish::ui::Painter& painter) override;
-    void pointerPress(const cutefish::ui::PointerEvent& event) override;
-    void pointerRelease(const cutefish::ui::PointerEvent& event) override;
-    bool keyPress(const cutefish::ui::KeyEvent& event) override;
+    void paint(dot::ui::Painter& painter) override;
+    void pointerPress(const dot::ui::PointerEvent& event) override;
+    void pointerRelease(const dot::ui::PointerEvent& event) override;
+    bool keyPress(const dot::ui::KeyEvent& event) override;
 
 private:
     void open();
 
     CalendarModel* m_model;
     Date m_date;
-    cutefish::ui::Label* m_label;
+    dot::ui::Label* m_label;
     std::unique_ptr<DatePopup> m_popup;
     bool m_pressed = false;
 };

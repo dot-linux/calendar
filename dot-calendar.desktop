@@ -2,7 +2,7 @@
 Version=1.0
 Name=Calendar
 Comment=Keep track of events and appointments
-Exec=cutefish-calendar %F
+Exec=dot-calendar %F
 Icon=office-calendar
 Terminal=false
 Type=Application

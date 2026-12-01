@@ -7,7 +7,7 @@
 
 #include <gtest/gtest.h>
 
-using namespace cutefish::ui;
+using namespace dot::ui;
 
 int main(int argc, char** argv)
 {

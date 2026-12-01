@@ -11,7 +11,7 @@
 #include <memory>
 #include <vector>
 
-namespace cutefish::ui {
+namespace dot::ui {
 class Column;
 class Label;
 class RowLayout;
@@ -22,7 +22,7 @@ class CalendarWindow;
 class MiniMonth;
 
 // The month at a glance and the calendars, each shown or hidden.
-class Sidebar : public cutefish::ui::ScrollView
+class Sidebar : public dot::ui::ScrollView
 {
 public:
     explicit Sidebar(CalendarWindow* window);
@@ -40,20 +40,20 @@ private:
     void updateMonth();
     void updateCalendars();
     // A heading with its add button, over a card of calendar rows.
-    cutefish::ui::RowLayout* addHeading(const std::string& text, const std::string& buttonName);
+    dot::ui::RowLayout* addHeading(const std::string& text, const std::string& buttonName);
 
     CalendarWindow* m_window;
     // The month the small calendar shows; it follows the main view until
     // its own arrows move it.
     Date m_shownMonth;
-    cutefish::ui::Label* m_monthLabel;
-    std::vector<cutefish::ui::Label*> m_headings;
+    dot::ui::Label* m_monthLabel;
+    std::vector<dot::ui::Label*> m_headings;
     MiniMonth* m_miniMonth;
     Card* m_calendarList;
-    cutefish::ui::RowLayout* m_subscriptionHeading;
+    dot::ui::RowLayout* m_subscriptionHeading;
     Card* m_subscriptionList;
     std::vector<CalendarRow*> m_rows;
     bool m_updatePosted = false;
     std::shared_ptr<bool> m_alive = std::make_shared<bool>(true);
-    std::vector<cutefish::base::Subscription> m_subscriptions;
+    std::vector<dot::base::Subscription> m_subscriptions;
 };

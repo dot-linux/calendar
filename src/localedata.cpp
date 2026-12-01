@@ -9,9 +9,9 @@
 #include <cctype>
 #include <regex>
 
-using cutefish::base::CalendarDate;
-using cutefish::base::ClockTime;
-using cutefish::base::Locale;
+using dot::base::CalendarDate;
+using dot::base::ClockTime;
+using dot::base::Locale;
 
 static Locale::FormatType formatType(LocaleData::Width width)
 {

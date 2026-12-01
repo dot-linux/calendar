@@ -26,10 +26,10 @@
 #include <algorithm>
 #include <cmath>
 
-using namespace cutefish::ui;
-using cutefish::i18n::format;
-using cutefish::i18n::tr;
-using cutefish::i18n::trn;
+using namespace dot::ui;
+using dot::i18n::format;
+using dot::i18n::tr;
+using dot::i18n::trn;
 
 static const std::vector<std::string> Views{"day", "week", "month", "year"};
 

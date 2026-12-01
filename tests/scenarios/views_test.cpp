@@ -14,7 +14,7 @@
 #include <string>
 #include <utility>
 
-using namespace cutefish::ui;
+using namespace dot::ui;
 
 using ViewsTest = Scenario;
 

@@ -15,7 +15,7 @@
 #include <regex>
 
 namespace fs = std::filesystem;
-namespace base = cutefish::base;
+namespace base = dot::base;
 
 static const Rgb DefaultColor{0x3c, 0x81, 0xf6};
 static const char SubscriptionFile[] = "/subscription";
@@ -71,7 +71,7 @@ CalendarStore::~CalendarStore() = default;
 
 std::string CalendarStore::defaultRoot()
 {
-    return base::paths::dataHome() + "/cutefish-calendar/calendars";
+    return base::paths::dataHome() + "/dot-calendar/calendars";
 }
 
 CalendarStore::Entry CalendarStore::makeEntry(std::shared_ptr<const EventFile> file)

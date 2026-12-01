@@ -94,8 +94,8 @@ public:
     int importData(const std::string& calendarId, std::string_view data);
     std::string exportCalendar(const std::string& id) const;
 
-    cutefish::base::Signal<> readyChanged;
-    cutefish::base::Signal<> changed;
+    dot::base::Signal<> readyChanged;
+    dot::base::Signal<> changed;
 
 private:
     struct Entry
@@ -133,7 +133,7 @@ private:
     bool m_batching = false;
     std::unordered_map<std::string, CalendarInfo> m_calendars;
     std::unordered_map<std::string, Entry> m_events;
-    std::map<std::string, cutefish::base::FileWatch> m_watches;
-    cutefish::base::Timer m_rescan;
-    cutefish::base::Job m_scan;
+    std::map<std::string, dot::base::FileWatch> m_watches;
+    dot::base::Timer m_rescan;
+    dot::base::Job m_scan;
 };

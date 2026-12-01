@@ -23,7 +23,7 @@
 #include <algorithm>
 #include <cmath>
 
-using namespace cutefish::ui;
+using namespace dot::ui;
 
 CalendarContent::CalendarContent(CalendarWindow* window)
     : m_window(window)
@@ -211,8 +211,8 @@ bool CalendarRoot::canDrop(const DropOffer& offer) const
 static std::vector<std::string> calendarFiles(const std::string& list)
 {
     std::vector<std::string> files;
-    for (const std::string& url : cutefish::base::url::parseUriList(list)) {
-        if (cutefish::base::strings::endsWith(url, ".ics", cutefish::base::strings::CaseSensitivity::Insensitive))
+    for (const std::string& url : dot::base::url::parseUriList(list)) {
+        if (dot::base::strings::endsWith(url, ".ics", dot::base::strings::CaseSensitivity::Insensitive))
             files.push_back(url);
     }
     return files;

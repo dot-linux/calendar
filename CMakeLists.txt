@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(cutefish-calendar VERSION 1.0 LANGUAGES CXX)
+project(dot-calendar VERSION 1.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -8,7 +8,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(GNUInstallDirs)
 include(CTest)
 
-find_package(CutefishToolkit REQUIRED)
+find_package(DotToolkit REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(LIBICAL REQUIRED IMPORTED_TARGET libical)
 pkg_check_modules(ICU REQUIRED IMPORTED_TARGET icu-uc icu-i18n)
@@ -34,7 +34,7 @@ add_library(calendar-core STATIC
     src/uuid.cpp
 )
 target_include_directories(calendar-core PUBLIC src)
-target_link_libraries(calendar-core PUBLIC Cutefish::ToolkitBase PkgConfig::LIBICAL PkgConfig::ICU PkgConfig::CURL)
+target_link_libraries(calendar-core PUBLIC Dot::ToolkitBase PkgConfig::LIBICAL PkgConfig::ICU PkgConfig::CURL)
 
 add_library(calendar-ui STATIC
     src/ui/calendarroot.cpp
@@ -52,24 +52,24 @@ add_library(calendar-ui STATIC
     src/ui/timegridview.cpp
     src/ui/yearview.cpp
 )
-target_link_libraries(calendar-ui PUBLIC calendar-core Cutefish::Toolkit)
+target_link_libraries(calendar-ui PUBLIC calendar-core Dot::Toolkit)
 
-add_executable(cutefish-calendar src/main.cpp)
-target_compile_definitions(cutefish-calendar PRIVATE CALENDAR_VERSION="${PROJECT_VERSION}")
-target_link_libraries(cutefish-calendar PRIVATE calendar-ui)
+add_executable(dot-calendar src/main.cpp)
+target_compile_definitions(dot-calendar PRIVATE CALENDAR_VERSION="${PROJECT_VERSION}")
+target_link_libraries(dot-calendar PRIVATE calendar-ui)
 
-add_executable(cutefish-calendar-reminders
+add_executable(dot-calendar-reminders
     src/remindersmain.cpp
     src/reminderservice.cpp
 )
-target_link_libraries(cutefish-calendar-reminders PRIVATE calendar-core)
+target_link_libraries(dot-calendar-reminders PRIVATE calendar-core)
 
-install(TARGETS cutefish-calendar cutefish-calendar-reminders RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(TARGETS dot-calendar dot-calendar-reminders RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
-cutefish_add_translations(cutefish-calendar SOURCES src
-                          DESKTOP_FILES cutefish-calendar.desktop cutefish-calendar-reminders.desktop)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/cutefish-calendar.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/cutefish-calendar-reminders.desktop
+dot_add_translations(dot-calendar SOURCES src
+                          DESKTOP_FILES dot-calendar.desktop dot-calendar-reminders.desktop)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/dot-calendar.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/dot-calendar-reminders.desktop
         DESTINATION ${CMAKE_INSTALL_FULL_SYSCONFDIR}/xdg/autostart)
 
 if(BUILD_TESTING)

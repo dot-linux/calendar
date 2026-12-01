@@ -13,7 +13,7 @@
 #include <algorithm>
 #include <cmath>
 
-using namespace cutefish::ui;
+using namespace dot::ui;
 
 static constexpr double Padding = 16;
 static constexpr double ColumnSpacing = 16;

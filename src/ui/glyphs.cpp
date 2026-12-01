@@ -11,5 +11,5 @@ static const char* const AddGlyph =
 
 void registerCalendarGlyphs()
 {
-    cutefish::ui::Icon::registerGlyph("calendar-add", AddGlyph);
+    dot::ui::Icon::registerGlyph("calendar-add", AddGlyph);
 }

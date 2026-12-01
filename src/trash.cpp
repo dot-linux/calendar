@@ -38,7 +38,7 @@ bool moveToTrash(const std::string& path)
     if (error || !fs::exists(source, error))
         return false;
 
-    const fs::path trash = fs::path(cutefish::base::paths::dataHome()) / "Trash";
+    const fs::path trash = fs::path(dot::base::paths::dataHome()) / "Trash";
     fs::create_directories(trash / "files", error);
     fs::create_directories(trash / "info", error);
 

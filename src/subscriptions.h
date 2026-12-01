@@ -76,11 +76,11 @@ private:
 
     CalendarStore* m_store;
     Fetch m_fetch;
-    cutefish::base::Timer m_timer;
-    std::map<std::string, cutefish::base::Job> m_refreshing;
-    std::map<int, cutefish::base::Job> m_subscribing;
+    dot::base::Timer m_timer;
+    std::map<std::string, dot::base::Job> m_refreshing;
+    std::map<int, dot::base::Job> m_subscribing;
     int m_nextSubscription = 0;
     // When a refresh last failed, so it is tried again later and not at every check.
     std::unordered_map<std::string, int64_t> m_failed;
-    cutefish::base::Subscription m_ready;
+    dot::base::Subscription m_ready;
 };

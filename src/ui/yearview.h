@@ -16,7 +16,7 @@ class MiniMonth;
 class MonthTitle;
 
 // The twelve months of the year, days with events marked by a dot.
-class YearView : public cutefish::ui::View
+class YearView : public dot::ui::View
 {
 public:
     explicit YearView(CalendarWindow* window);
@@ -38,5 +38,5 @@ private:
     std::vector<bool> m_busy;
     std::vector<MonthTitle*> m_titles;
     std::vector<MiniMonth*> m_months;
-    std::vector<cutefish::base::Subscription> m_subscriptions;
+    std::vector<dot::base::Subscription> m_subscriptions;
 };

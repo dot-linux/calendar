@@ -570,7 +570,8 @@ static Repeat repeatOf(icalcomponent* event, const Series& series)
     if (!property)
         return repeat;
 
-    const icalrecurrencetype& rule = *icalproperty_get_rrule(property);
+    const Rule ruleOwner = copyOfRule(property);
+    const icalrecurrencetype& rule = *ruleOwner;
     const int days = partSize(rule, Part::Day);
     const int monthDays = partSize(rule, Part::MonthDay);
     const int months = partSize(rule, Part::Month);

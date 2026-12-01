@@ -309,6 +309,19 @@ TEST(EventFileTest, CreateRoundTrip)
     EXPECT_EQ(read.repeat.frequency, Repeat::None);
 }
 
+// libical writes whole weeks as "P1W" and, in version 4, cannot turn that back into seconds by itself.
+TEST(EventFileTest, AlarmsOfWholeWeeksSurviveARoundTrip)
+{
+    for (const int minutes : { -10080, -20160, -2880, -90 }) {
+        EventData data = timedEvent("Weekly reminder", DateTime(Date(2026, 10, 12), Time(9, 30)), 45);
+        data.alarm = EventData::OffsetAlarm;
+        data.alarmOffset = minutes;
+        const auto again = EventFile::fromData(EventFile::create(data)->toData());
+        ASSERT_TRUE(again) << minutes;
+        EXPECT_EQ(again->data().alarmOffset, minutes);
+    }
+}
+
 struct RepeatPreset
 {
     const char* name;
